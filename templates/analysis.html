@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mb-5">
+    <h2 class="mb-4 text-navy">Security Model & Audit</h2>
+    
+    <div class="accordion shadow-sm" id="securityAccordion">
+        
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#sec1" aria-expanded="true">
+                    1. Adversary Model Considered
+                </button>
+            </h2>
+            <div id="sec1" class="accordion-collapse collapse show">
+                <div class="accordion-body text-muted">
+                    <!-- We assume a <strong>Malicious PPT Adversary</strong> capable of:
+                    <ul>
+                        <li>Compromising the server completely after the distribution phase.</li>
+                        <li>Intercepting network traffic (Mitigated by TLS + AES-GCM).</li>
+                        <li>Corrupting up to T-1 shareholders.</li>
+                        <li><strong>Cannot break:</strong> ECDH-P256, AES-256-GCM or Ed25519 signatures.</li>
+                    </ul> -->
+                    We assume a <strong>Active Adversary (PPT)</strong> capable of:
+                    <ul>
+                        <li>Compromising the server completely after the distribution phase.</li>
+                        <li>Intercepting network traffic (Mitigated by TLS + AES-GCM).</li>
+                        <li>Corrupting up to T-1 shareholders.</li>
+                    </ul>
+                    <strong>Cannot break:</strong>
+                    <ul>
+                        <li>ECDH-P256</li>
+                        <li>AES-256-GCM</li>
+                        <li>Ed25519 signatures</li>
+                        <li>DLog underlying Feldman commitments</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-success" type="button" data-bs-toggle="collapse" data-bs-target="#sec2">
+                    <i class="fa-solid fa-shield-halved me-2"></i> 2. Tolerated Attacks
+                </button>
+            </h2>
+            <div id="sec2" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    {% for attack in tolerated_attacks %}
+                    <div class="alert alert-light border-success mb-3 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-success fw-bold mb-0">
+                                <i class="fa-solid fa-check me-2"></i>{{ attack.title }}
+                            </h6>
+                            {% if attack.level == 'High' %}
+                                <span class="badge bg-success">{{ attack.level }}</span>
+                            {% elif attack.level == 'Medium' %}
+                                <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">{{ attack.level }}</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark border">{{ attack.level }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="small text-muted mb-0">{{ attack.description }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-danger" type="button" data-bs-toggle="collapse" data-bs-target="#sec3">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i> 3. Limitations (Non-Tolerated)
+                </button>
+            </h2>
+            <div id="sec3" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    {% for attack in non_tolerated_attacks %}
+                    <div class="alert alert-light border-danger mb-3 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-danger fw-bold mb-0">
+                                <i class="fa-solid fa-xmark me-2"></i>{{ attack.title }}
+                            </h6>
+                            {% if attack.severity == 'Critical' %}
+                                <span class="badge bg-danger">{{ attack.severity }}</span>
+                            {% elif attack.severity == 'High' %}
+                                <span class="badge bg-warning text-dark">{{ attack.severity }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ attack.severity }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <p class="small text-muted mb-2">{{ attack.description }}</p>
+                        
+                        <div class="pt-2 border-top border-danger-subtle">
+                            <small class="text-secondary">
+                                <strong><i class="fa-solid fa-wrench me-1"></i> Mitigation:</strong> {{ attack.mitigation }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#sec4">
+                    4. Future Recommendations
+                </button>
+            </h2>
+            <div id="sec4" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <ul class="list-group list-group-flush">
+                        {% for improvement in improvements %}
+                        <li class="list-group-item d-flex align-items-start border-0 px-0">
+                            <i class="fa-solid fa-arrow-up text-primary mt-1 me-2"></i> 
+                            <span>{{ improvement }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

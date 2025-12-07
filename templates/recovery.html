@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    {% if not recovered %}
+    <div class="col-md-6">
+        <div class="card card-custom p-4">
+            <h4 class="mb-4 text-navy"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Recover Key</h4>
+            
+            <form method="POST" enctype="multipart/form-data">
+                <div class="mb-4 text-center">
+                    <div class="p-5 border-2 border-dashed rounded bg-light" style="border: 2px dashed #00A8E8;">
+                        <i class="fa-solid fa-file-import fa-3x text-cyan mb-3"></i>
+                        <h5>Upload Contact Packages</h5>
+                        <p class="text-muted small">Select at least <strong>{{ threshold }}</strong> .json files to reconstruct the secret.</p>
+                        
+                        <input type="file" name="contact_packages" id="contactPackages" 
+                               class="form-control mt-3" accept=".json" multiple required>
+                    </div>
+                </div>
+
+                <div id="fileListPanel" class="mb-3 d-none">
+                    <label class="small fw-bold text-muted mb-2">Selected Files:</label>
+                    <ul class="list-group list-group-flush small font-mono" id="fileList"></ul>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold text-white">
+                    <i class="fa-solid fa-unlock-keyhole me-2"></i> Reconstruct Key
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="col-md-8">
+        <div class="alert alert-success d-flex align-items-center shadow-sm mb-4" role="alert">
+            <i class="fa-solid fa-circle-check fa-2x me-3"></i>
+            <div>
+                <h5 class="alert-heading m-0">Reconstruction Successful!</h5>
+                <small>Used {{ selected_count }} valid shares. All cryptographic checks passed.</small>
+            </div>
+        </div>
+
+        <div class="card card-custom h-auto mb-4 border-success border-2">
+            <div class="card-header bg-success text-white fw-bold">Recovered Master Secret</div>
+            <div class="card-body bg-light text-center py-4">
+                <h2 class="font-mono text-dark user-select-all mb-0">{{ recovered_secret }}</h2>
+            </div>
+        </div>
+
+        <h5 class="mb-3 text-navy">Cryptographic Verification Log</h5>
+        <div class="list-group mb-4 shadow-sm">
+            <div class="list-group-item d-flex gap-3 py-3 align-items-center">
+                <i class="fa-solid fa-signature text-success"></i>
+                <div>
+                    <h6 class="mb-0">Ed25519 Identity Check</h6>
+                    <small class="text-muted">Signatures match trusted contacts.</small>
+                </div>
+            </div>
+            <div class="list-group-item d-flex gap-3 py-3 align-items-center">
+                <i class="fa-solid fa-unlock-keyhole text-success"></i>
+                <div>
+                    <h6 class="mb-0">AES-GCM Decryption</h6>
+                    <small class="text-muted">Payloads decrypted successfully using derived keys.</small>
+                </div>
+            </div>
+            <div class="list-group-item d-flex gap-3 py-3 align-items-center">
+                <i class="fa-solid fa-scale-balanced text-success"></i>
+                <div>
+                    <h6 class="mb-0">Feldman VSS Verification</h6>
+                    <small class="text-muted">Share commitments valid against public polynomial.</small>
+                </div>
+            </div>
+            <div class="list-group-item d-flex gap-3 py-3 align-items-center">
+                <i class="fa-solid fa-puzzle-piece text-success"></i>
+                <div>
+                    <h6 class="mb-0">Lagrange Interpolation</h6>
+                    <small class="text-muted">Polynomial reconstructed at x=0.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="text-muted small">
+                {% if session_id %}Session ID: <span class="font-mono">{{ session_id[:8] }}...</span>{% endif %}
+            </div>
+            <div>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary me-2">Back Home</a>
+                <a href="{{ url_for('setup.configure') }}" class="btn btn-primary-custom">New Recovery</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% block scripts %}
+<script>
+document.getElementById('contactPackages')?.addEventListener('change', function(e) {
+    const fileList = document.getElementById('fileList');
+    const panel = document.getElementById('fileListPanel');
+    const files = e.target.files;
+    
+    if (files.length > 0) {
+        panel.classList.remove('d-none');
+        let html = '';
+        for (let i = 0; i < files.length; i++) {
+            html += `<li class="list-group-item px-0 bg-transparent border-light text-secondary">
+                        <i class="fa-solid fa-file-code me-2"></i> ${files[i].name}
+                     </li>`;
+        }
+        fileList.innerHTML = html;
+    } else {
+        panel.classList.add('d-none');
+        fileList.innerHTML = '';
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

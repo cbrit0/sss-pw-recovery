@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert alert-warning border-warning shadow-sm text-center mb-4" role="alert">
+    <h4 class="alert-heading text-dark"><i class="fa-solid fa-triangle-exclamation"></i> WARNING: VOLATILE DATA</h4>
+    <p class="mb-0">Shares are currently held in temporary server memory. <strong>They are NOT stored in a database.</strong><br>
+    If you close this page without downloading, the secret will be irretrievable.</p>
+</div>
+
+<div class="card card-custom text-center p-5 mb-4">
+    <div class="mb-4">
+        <span class="fa-stack fa-2x">
+            <i class="fa-solid fa-circle fa-stack-2x text-navy"></i>
+            <i class="fa-solid fa-file-zipper fa-stack-1x fa-inverse"></i>
+        </span>
+    </div>
+    <h3>Shares Ready for Distribution</h3>
+    <p class="text-muted mb-4">Package contains {{ total }} encrypted JSON files signed with Ed25519.</p>
+
+    <div class="d-grid gap-2 col-md-6 mx-auto mb-4">
+        <a href="{{ url_for('download.download_all_packages') }}" class="btn btn-primary-custom btn-lg shadow-sm">
+            <i class="fa-solid fa-download me-2"></i> Download ALL Shares (.zip)
+        </a>
+    </div>
+    
+    <div class="col-md-8 mx-auto text-start">
+        <div class="list-group">
+            <div class="list-group-item bg-light fw-bold text-muted small">OR DOWNLOAD INDIVIDUALLY</div>
+            {% for share in shares %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="fa-regular fa-file-code me-2 text-muted"></i>
+                    <span class="fw-bold">{{ share.contact_info.name }}</span>
+                    <small class="text-muted ms-2 font-mono"><{{ share.contact_info.email }}></small>
+                </div>
+                <a href="{{ url_for('download.download_contact_package', contact_index=share.contact_info.share_index) }}" 
+                   class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-download"></i> .json
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <div class="d-flex justify-content-between align-items-center">
+        <a href="{{ url_for('setup.clear_temporary_data') }}" 
+           class="btn btn-outline-danger btn-sm" 
+           onclick="return confirm('Are you sure you want to wipe the server memory?')">
+            <i class="fa-solid fa-eraser me-2"></i> Wipe Server Memory
+        </a>
+        <div>
+            <span class="text-muted small me-2">Got the files?</span>
+            <a href="{{ url_for('recovery.recover') }}" class="btn btn-success text-white">
+                Proceed to Recovery <i class="fa-solid fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
