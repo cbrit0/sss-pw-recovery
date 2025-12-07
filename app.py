@@ -4,7 +4,7 @@ import os
 from routes import setup_bp, recovery_bp, download_bp, analysis_bp
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.urandom(24)
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', os.urandom(24))
 app.config['SESSION_TYPE'] = 'filesystem'
 Session(app)
 
