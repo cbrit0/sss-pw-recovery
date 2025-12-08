@@ -2,6 +2,8 @@
 
 This project implements a multi-layer cryptographic system for secure secret splitting, encrypted distribution and verifiable recovery. It combines Shamir Secret Sharing (SSS) with Feldman Verifiable Secret Sharing (VSS), authenticated encryption and digital signatures to ensure confidentiality, integrity, authenticity and forward secrecy.
 
+**Live Demo**: [https://sss-pw-recovery.fly.dev/]
+
 ## Architecture Overview
 
 ### Secret Splitting & Verifiability
